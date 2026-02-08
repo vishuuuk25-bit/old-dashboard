@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Sleep × Mattress Dashboard (Landscape)</title>
+<style>
+/* PowerPoint theme: Green and Blue Geometric (Office theme colors) */
+:root{
+  --navy: #1F497D;
+  --blue: #4F81BD;
+  --teal: #4BACC6;
+  --green: #9BBB59;
+  --orange: #F79646;
+  --red: #C0504D;
+  --purple: #8064A2;
+  --paper: #EEECE1;
+  --cream: #F7F5F0;
+
+  --bg0: #EEECE1;
+  --bg1: #E2E0D6;
+
+  --text: #1a1a1a;
+  --muted: rgba(0,0,0,.55);
+  --line: rgba(31,73,125,.18);
+  --panel: rgba(255,255,255,.72);
+
+  --shadow: 0 4px 20px rgba(31,73,125,.12);
+  --r: 12px;
+
+  --good: #2d8a5e;
+  --warn: #c4862a;
+  --bad:  #a83d3a;
+}
+*{box-sizing:border-box}
+html, body{ height:100%; margin:0; }
+body{
+  font-family: 'Segoe UI', Calibri, ui-sans-serif, system-ui, -apple-system, Roboto, Helvetica, Arial;
+  color: var(--text);
+  background: var(--bg0);
+  overflow: hidden;
+}
+
+/* Geometric accents (PPT Green & Blue style) */
+.geo::before{
+  content:"";
+  position: fixed; inset: 0;
+  background:
+    linear-gradient(115deg, rgba(75,172,198,.08) 0 20%, transparent 20% 100%),
+    linear-gradient(245deg, rgba(155,187,89,.08) 0 24%, transparent 24% 100%),
+    linear-gradient(165deg, rgba(79,129,189,.06) 0 28%, transparent 28% 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.geo .topbar,
+.geo .wrap { position: relative; z-index: 1; }
+
+/* Topbar */
+.topbar{
+  position: sticky; top:0; z-index: 10;
+  backdrop-filter: blur(12px);
+  background: rgba(247,245,240,.92);
+  border-bottom: 2px solid var(--navy);
+  box-shadow: 0 2px 8px rgba(31,73,125,.08);
+}
+.topbar .row{
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 10px 18px;
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+}
+.brand{
+  font-weight: 700;
+  letter-spacing: .02em;
+  font-size: 13px;
+  color: var(--navy);
+}
+.tabs{ display: flex; gap: 6px; flex-wrap: wrap; }
+.tab{
+  cursor: pointer;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 12px;
+  transition: .18s ease;
+  user-select: none;
+}
+.tab:hover{
+  border-color: var(--teal);
+  background: rgba(75,172,198,.08);
+  color: var(--navy);
+}
+.tab.active{
+  background: linear-gradient(135deg, var(--blue), var(--navy));
+  border-color: var(--navy);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(31,73,125,.25);
+}
+.tools{ margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+input[type="search"]{
+  width: min(320px, 60vw);
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--text);
+  outline: none;
+}
+input[type="search"]::placeholder{ color: var(--muted); }
+select{
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--text);
+  outline: none;
+}
+.badge{
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--teal);
+  background: rgba(75,172,198,.12);
+  color: var(--navy);
+}
+
+/* App layout: fit viewport, no cropping — single screen with internal scroll */
+.wrap{
+  height: calc(100vh - 52px);
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 10px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+.hero{
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: linear-gradient(135deg, rgba(79,129,189,.12), rgba(75,172,198,.1) 40%, rgba(155,187,89,.1) 100%);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  position: relative;
+  border-left: 4px solid var(--blue);
+}
+.hero::after{
+  content:"";
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle at 30% 30%, rgba(155,187,89,.12), transparent 55%);
+  transform: rotate(15deg);
+}
+.heroInner{ padding: 10px 14px 8px; position: relative; }
+.kicker{
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--navy);
+  font-weight: 700;
+}
+h1{ margin: 2px 0 0; font-size: clamp(16px, 1.8vw, 20px); letter-spacing: .02em; color: var(--text); }
+.sub{ margin-top: 2px; color: var(--muted); max-width: 900px; line-height: 1.35; font-size: 11px; }
+
+/* Panel: fills remaining space, content scrolls inside */
+.panel{
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.phead{
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: rgba(255,255,255,.6);
+}
+.phead strong{ font-size: 13px; letter-spacing: .02em; color: var(--navy); }
+.hint{ font-size: 11px; color: var(--muted); }
+
+/* Card grid: scroll inside panel only */
+.cards{
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  align-content: start;
+}
+@media(max-width: 900px){ .cards{ grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } }
+@media(max-width: 600px){ .cards{ grid-template-columns: 1fr; } }
+
+.card{
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: #fff;
+  padding: 12px;
+  cursor: pointer;
+  transition: .2s ease;
+  min-height: 120px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(31,73,125,.06);
+}
+.card::before{
+  content:"";
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 140px; height: 140px;
+  background: radial-gradient(circle at 30% 30%, rgba(75,172,198,.12), transparent 55%);
+  transform: rotate(15deg);
+}
+.card:hover{
+  transform: translateY(-1px);
+  border-color: var(--teal);
+  box-shadow: 0 6px 16px rgba(75,172,198,.2);
+}
+
+.card .row{ display: flex; gap: 10px; align-items: center; position: relative; }
+.icon{
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(31,73,125,.2);
+  background: linear-gradient(145deg, var(--blue), var(--navy));
+  display: grid; place-items: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.icon svg{ width: 20px; height: 20px; }
+.ctitle{ font-weight: 700; font-size: 13px; letter-spacing: .02em; color: var(--text); }
+.ccat{ font-size: 11px; color: var(--navy); font-weight: 600; margin-top: 2px; }
+.cdesc{ margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.35; position: relative; }
+.chips{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; position: relative; }
+.chip{
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(0,0,0,.1);
+  background: rgba(0,0,0,.04);
+  color: var(--text);
+}
+.chip.good{ border-color: rgba(45,138,94,.4); background: rgba(45,138,94,.1); color: var(--good); }
+.chip.warn{ border-color: rgba(196,134,42,.4); background: rgba(196,134,42,.1); color: var(--warn); }
+.chip.bad{ border-color: rgba(168,61,58,.4); background: rgba(168,61,58,.1); color: var(--bad); }
+.chip.grad{ background: linear-gradient(135deg, rgba(75,172,198,.15), rgba(155,187,89,.12)); border-color: var(--teal); color: var(--navy); }
+.smallcite{ font-size: 10px; color: var(--muted); }
+
+/* Details tab */
+#details.detailWrap{
+  display: block;
+  padding: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+#details .detailWrap{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 4px 0;
+}
+@media(max-width: 900px){ #details .detailWrap{ grid-template-columns: 1fr; } }
+.detailCard{
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: #fff;
+  padding: 14px;
+  box-shadow: 0 1px 4px rgba(31,73,125,.06);
+}
+.detailCard h2{ margin: 0; font-size: 16px; letter-spacing: .02em; color: var(--navy); }
+.detailCard p{ margin: 8px 0 0; color: var(--muted); line-height: 1.5; font-size: 13px; }
+.block{ margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.btitle{ display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); }
+.tag{
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.8);
+  color: var(--text);
+}
+.tag.good{ color: var(--good); border-color: rgba(45,138,94,.4); background: rgba(45,138,94,.1); }
+.tag.warn{ color: var(--warn); border-color: rgba(196,134,42,.4); background: rgba(196,134,42,.1); }
+.tag.bad{ color: var(--bad); border-color: rgba(168,61,58,.4); background: rgba(168,61,58,.1); }
+ul{ margin: 8px 0 0; padding-left: 18px; }
+li{ margin: 5px 0; color: var(--muted); line-height: 1.45; font-size: 12px; }
+
+/* References list */
+.refsList{
+  padding: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.refItem{
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: #fff;
+  padding: 12px;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 4px rgba(31,73,125,.06);
+}
+.refTop{ display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.refNum{ font-weight: 700; color: var(--navy); }
+.refTitle{ font-weight: 600; color: var(--text); }
+.refMeta{ color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 4px; }
+.refLink a{ color: var(--blue); text-decoration: none; font-weight: 600; font-size: 12px; }
+.refLink a:hover{ text-decoration: underline; color: var(--navy); }
+
+/* Toast */
+.toast{
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  background: var(--navy);
+  border: 1px solid var(--blue);
+  border-radius: 8px;
+  padding: 10px 16px;
+  box-shadow: 0 4px 20px rgba(31,73,125,.35);
+  font-size: 12px;
+  color: #fff;
+  display: none;
+  z-index: 50;
+}
+.toast b{ color: #fff; font-weight: 700; }
+@keyframes pop{ from{ opacity: 0; transform: translateX(-50%) translateY(8px); } to{ opacity: 1; transform: translateX(-50%) translateY(0); } }
+.toast.show{ display: block; animation: pop .2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .tab { transition: none; }
+  .toast.show{ animation: none; }
+}
+</style>
+</head>
+<body class="geo">
+<div class="topbar">
+  <div class="row">
+    <div class="brand">Sleep × Mattress • dashboard</div>
+    <div class="tabs" id="tabs"></div>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search in this tab (e.g., PSG, co-sleeper, thermal, black box)"/>
+      <select id="filter"></select>
+      <span class="badge" id="count">0 items</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="heroInner">
+      <div class="kicker">Landscape • click cards • minimal UI</div>
+      <h1 id="heroTitle">Sleep tracking technologies</h1>
+      <div class="sub" id="heroSub">Main tabs show only cards. Click a card to select it, then open the Details tab to view the breakdown (with citations).</div>
+    </div>
+  </div>
+
+  <div class="panel" id="panelMain">
+    <div class="phead">
+      <strong id="panelTitle">Cards</strong>
+      <span class="hint" id="panelHint">Click a card → it becomes the selected item</span>
+    </div>
+    <div class="cards" id="list"></div>
+
+    <div class="detailWrap" id="details" style="display:none;"></div>
+    <div class="refsList" id="refsList" style="display:none;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const refs = [{"id": 1, "type": "paper", "title": "Wearable Sleep Technology in Clinical and Research Settings", "authors": "de Zambotti et al.", "year": "2019", "venue": "Chest", "note": "Review; validation/recommendations; limitations of consumer devices.", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6579636/"}, {"id": 2, "type": "paper", "title": "Performance of seven consumer sleep-tracking devices compared with polysomnography", "authors": "Chinoy et al.", "year": "2021", "venue": "Sleep", "note": "PSG comparison; shows variability across devices and wake specificity issues.", "url": "https://pubmed.ncbi.nlm.nih.gov/33378539/"}, {"id": 3, "type": "paper", "title": "Wearable technologies for developing sleep and circadian biomarkers: Workshop consensus guidelines for validation", "authors": "Depner et al.", "year": "2020", "venue": "Sleep", "note": "Validation guidance; emphasizes standards and reporting.", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7368340/"}, {"id": 4, "type": "paper", "title": "A standardized framework for testing the performance of sleep trackers", "authors": "Menghini et al.", "year": "2021", "venue": "Journal of Sleep Research", "note": "Framework for evaluation; benchmarking issues.", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7879416/"}, {"id": 5, "type": "paper", "title": "Use of Actigraphy for the Evaluation of Sleep Disorders and Circadian Rhythm Sleep-Wake Disorders", "authors": "AASM guideline (Smith et al.)", "year": "2018", "venue": "Journal of Clinical Sleep Medicine", "note": "Clinical guideline for actigraphy uses/limits.", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6040804/"}, {"id": 6, "type": "paper", "title": "Evolution of Bed-Based Sensor Technology in Unobtrusive Sleep Monitoring: A Review", "authors": "Haghi et al.", "year": "2024", "venue": "IEEE Sensors Journal", "note": "Bed-based sensing modalities & challenges.", "url": "https://eclectx.org/Publications/J33.pdf"}, {"id": 7, "type": "paper", "title": "Validation of the Withings Sleep Analyzer for detection of moderate-severe sleep apnea syndrome", "authors": "Edouard et al.", "year": "2021", "venue": "Journal of Clinical Sleep Medicine", "note": "Under-mattress device validated vs PSG for OSA endpoint.", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8314651/"}, {"id": 8, "type": "paper", "title": "Performance evaluation of an under-mattress sleep sensor versus PSG in >400 nights", "authors": "Manners et al.", "year": "2025", "venue": "(PMCID article)", "note": "Large evaluation; context-dependent performance patterns.", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12592840/"}, {"id": 9, "type": "paper", "title": "Unobtrusive Bed Monitor State of the Art", "authors": "Tamura et al.", "year": "2025", "venue": "Sensors", "note": "State-of-the-art review of unobtrusive bed monitors.", "url": "https://www.mdpi.com/1424-8220/25/6/1879"}, {"id": 10, "type": "paper", "title": "Sleeping mattress determinants and evaluation: a biomechanical review and critique", "authors": "Wong et al.", "year": "2019", "venue": "PeerJ", "note": "Biomechanics critique; highlights lack of standardized thresholds.", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6348954/"}, {"id": 11, "type": "paper", "title": "What type of mattress should be chosen to avoid back pain and improve sleep quality? A systematic review", "authors": "Caggiari et al.", "year": "2021", "venue": "Journal of Orthopaedics and Traumatology", "note": "Systematic review; medium-firm often supported but heterogeneous.", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8655046/"}, {"id": 12, "type": "paper", "title": "The Effect of Mattress Firmness on Sleep Architecture and Polysomnographic Characteristics", "authors": "Hu et al.", "year": "2025", "venue": "Nature and Science of Sleep", "note": "PSG study of firmness; sample/context constraints.", "url": "https://pubmed.ncbi.nlm.nih.gov/40365263/"}, {"id": 13, "type": "paper", "title": "Investigating the influence of an adjustable zoned air mattress on sleep: a multinight polysomnography study", "authors": "(Authors)", "year": "2023", "venue": "(PMCID article)", "note": "Multi-night PSG; individual differences in response.", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10156966/"}, {"id": 14, "type": "paper", "title": "Polysomnographic evidence of enhanced sleep quality with adaptive thermal regulation (real-time temperature adjustment)", "authors": "Kim et al.", "year": "2025", "venue": "Healthcare (MDPI)", "note": "PSG evidence for thermal adjustment intervention.", "url": "https://www.mdpi.com/2227-9032/13/19/2521"}, {"id": 15, "type": "paper", "title": "Does body cooling facilitated by bedding improve sleep? Systematic review and meta-analysis", "authors": "Pasquier et al.", "year": "2025", "venue": "Journal of Thermal Biology", "note": "Meta-analysis; heterogeneity and context dependency.", "url": "https://pubmed.ncbi.nlm.nih.gov/39708549/"}];
+const sleepItems = [{"id": "actigraphy", "category": "Wearables", "title": "Actigraphy (accelerometer)", "summary": "Sleep/wake + timing proxies; common baseline.", "outputs": ["Sleep/wake", "TST/SE/timing", "Rest-activity rhythms"], "limits": ["Low wake specificity → sleep overestimation", "Weak for microarchitecture/arousals", "Context & cohort sensitivity"], "tags": ["Validation", "Scalable"], "cites": [2, 5]}, {"id": "ppg", "category": "Wearables", "title": "PPG wearables (watch/ring) + ACC", "summary": "HR/HRV + motion; staging inferred by proprietary models.", "outputs": ["HR/HRV", "Sleep/wake", "Stage estimates (device-dependent)"], "limits": ["Motion/perfusion artifacts", "Stage accuracy varies vs PSG", "Black-box drift via firmware/model updates"], "tags": ["Physiology", "Black box"], "cites": [1, 2, 3, 4]}, {"id": "wearableEEG", "category": "Wearables", "title": "Wearable EEG (headband/ear-EEG)", "summary": "Closer to PSG in principle; comfort/adherence limits scale.", "outputs": ["Sleep stages", "Spectral features", "Micro-arousal proxies"], "limits": ["Comfort/adherence issues", "Electrode contact noise", "Fewer long-term large-N home studies"], "tags": ["Staging", "Burden"], "cites": [3]}, {"id": "bcg", "category": "Bed-based", "title": "BCG (load cells / piezo / EMFi)", "summary": "Unobtrusive HR/RR + movement via micro body motions.", "outputs": ["HR/RR", "Movement", "Sleep/wake; some staging models"], "limits": ["Motion/posture artifacts", "Co-sleeper interference", "Bed/mattress dependence"], "tags": ["Unobtrusive", "Setup-sensitive"], "cites": [6, 9]}, {"id": "pressure", "category": "Bed-based", "title": "Pressure / capacitive arrays", "summary": "Posture + movement + pressure maps (useful for biomechanics).", "outputs": ["Posture class", "Movement events", "Pressure distribution maps"], "limits": ["Calibration drift; bedding effects", "Body-shape dependence", "Pressure ≠ sleep architecture (not 1:1)"], "tags": ["Biomechanics", "Calibration"], "cites": [10, 6]}, {"id": "underpad", "category": "Bed-based", "title": "Under-mattress commercial pads", "summary": "Scalable unobtrusive monitoring; often tested for OSA endpoints.", "outputs": ["Sleep/wake", "HR/RR", "SDB screening"], "limits": ["Context-dependent wake errors", "Vendor lock-in", "Algorithm updates affect reproducibility"], "tags": ["OSA", "Scale"], "cites": [7, 8]}, {"id": "radar", "category": "Nearables", "title": "Radar / mmWave contactless", "summary": "Breathing/movement sensing without contact; placement sensitive.", "outputs": ["RR", "Movement", "Model-dependent staging/OSA cues"], "limits": ["Placement/occlusion sensitivity", "Multi-person separation hard", "Privacy perceptions/regulatory constraints"], "tags": ["Contactless", "Privacy"], "cites": [3]}];
+const mattressItems = [{"id": "innerspring", "category": "Passive", "title": "Innerspring (open/pocket coil)", "summary": "Airflow + resilience; comfort depends heavily on top layers.", "features": ["Ventilation", "Bounce/support"], "limits": ["Pressure peaks (depends on topper)", "Motion transfer (esp. open coil)", "Sparse PSG head-to-head evidence"], "tags": ["Airflow", "Durability"], "cites": [10, 11]}, {"id": "memoryfoam", "category": "Passive", "title": "Memory foam (viscoelastic)", "summary": "Pressure relief; thermal retention and sink can affect alignment.", "features": ["Pressure relief", "Contouring"], "limits": ["Heat retention / microclimate build-up", "Slow response; sink", "Highly product-dependent outcomes"], "tags": ["Pressure relief", "Thermal"], "cites": [10, 15]}, {"id": "latex", "category": "Passive", "title": "Latex", "summary": "Resilient support, often cooler than dense foams; preference-sensitive.", "features": ["Resilience", "Potentially cooler"], "limits": ["Preference variance", "Fewer PSG-based comparisons", "Cost variability"], "tags": ["Resilient", "Preference"], "cites": [10]}, {"id": "hybrid", "category": "Passive", "title": "Hybrid (coil + foam/latex)", "summary": "Balances support + contouring; common in the market.", "features": ["Balance support/comfort", "Popular design"], "limits": ["Durability variability", "Brand-specific protocols dominate evidence", "Heavy/complex construction"], "tags": ["Common", "Heterogeneous"], "cites": [11, 10]}, {"id": "firmness", "category": "Evidence", "title": "Firmness (medium-firm often studied)", "summary": "Firmness can influence comfort, spinal alignment, and PSG outcomes (context-dependent).", "features": ["Comfort", "Spinal alignment", "PSG architecture changes (some studies)"], "limits": ["Not universal (BMI/posture/cohort dependent)", "Mixed endpoints; small samples common", "Adaptation effects"], "tags": ["PSG", "Back pain"], "cites": [11, 12]}, {"id": "zonedair", "category": "Adjustable", "title": "Zoned / adjustable air mattresses", "summary": "Adjustable support targeting shoulder/hip pressure relief; multi-night PSG exists.", "features": ["Zoned support", "Firmness tuning", "Personalisation"], "limits": ["Calibration + control objectives unclear", "Co-sleeper complexity", "Noise/maintenance"], "tags": ["Personalisation", "Multi-night"], "cites": [13]}, {"id": "thermal", "category": "Thermal", "title": "Active thermal regulation (heating/cooling)", "summary": "Microclimate interventions can affect comfort and sometimes PSG outcomes.", "features": ["Microclimate control", "Comfort tuning"], "limits": ["Person/stage dependent comfort", "Complexity + safety constraints", "Device-specific evidence"], "tags": ["Thermal", "PSG"], "cites": [14, 15]}, {"id": "closedloop", "category": "Smart", "title": "Closed-loop smart mattress (sense→decide→actuate)", "summary": "Integration of sensing + actuation; frontier with limited independent trials.", "features": ["Dynamic zoning", "Thermal control", "Multi-night learning"], "limits": ["Scarce independent trials", "Unclear objective function (comfort vs architecture)", "Safety/regulatory + privacy questions"], "tags": ["Frontier", "Control"], "cites": [10, 6, 3]}];
+const limitThemes = [{"id": "validation", "title": "Validation & evidence quality", "why": "Inconsistent protocols + small PSG studies make cross-study comparison difficult.", "points": ["Lab-heavy evidence; fewer real-world deployments", "Short studies; adaptation/first-night effects", "Inconsistent endpoints and reporting"], "cites": [3, 4, 6]}, {"id": "populations", "title": "Population & context coverage", "why": "Many findings may not generalize across women life stages, athletes, older adults, co-sleepers.", "points": ["Healthy sleepers overrepresented", "Under-tested cohorts + co-sleepers", "Home environment noise under-modeled"], "cites": [3, 6]}, {"id": "algorithms", "title": "Algorithms, drift, reproducibility", "why": "Proprietary pipelines and firmware changes can shift performance over time.", "points": ["Black box models; limited transparency", "Domain shift lab→home; cohort→cohort", "Few open benchmarks for fusion + intervention"], "cites": [1, 3, 4]}, {"id": "translation", "title": "Monitoring → intervention gap", "why": "Most systems report metrics but don’t safely translate to adaptive mattress actions.", "points": ["Monitor-only dominates", "Control objective unclear (comfort vs sleep architecture)", "Signals→actuation mapping not standardized"], "cites": [10, 6, 3]}, {"id": "privacy", "title": "Privacy, acceptability, adoption", "why": "Audio/video/RF sensing and always-on monitoring can be hard to deploy.", "points": ["Privacy perceptions for audio/video/RF", "User burden (comfort, maintenance)", "Regulatory boundary for sleep-improvement claims"], "cites": [1, 3]}];
+const ICONS = {"watch": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"7\" y=\"6\" width=\"10\" height=\"12\" rx=\"2\"/><path d=\"M9 6V4h6v2\"/><path d=\"M9 18v2h6v-2\"/><path d=\"M9.5 11.5h5\"/></svg>", "bed": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10v8\"/><path d=\"M21 10v8\"/><path d=\"M3 14h18\"/><path d=\"M4 10h6a3 3 0 0 1 3 3v1H4z\"/><path d=\"M13 11h7v4h-7z\"/></svg>", "radar": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M12 12l7-7\"/><path d=\"M19 5a10 10 0 1 1-14 0\"/><path d=\"M16 8a6 6 0 1 1-8 0\"/></svg>", "thermo": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0z\"/><path d=\"M12 9v8\"/></svg>", "coil": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 6c2 2 2 4 0 6s-2 4 0 6\"/><path d=\"M12 6c2 2 2 4 0 6s-2 4 0 6\"/><path d=\"M17 6c2 2 2 4 0 6s-2 4 0 6\"/></svg>", "foam": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9l8-4 8 4v10H4z\"/><path d=\"M4 9l8 4 8-4\"/><path d=\"M12 13v6\"/></svg>", "air": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"8\" width=\"16\" height=\"10\" rx=\"3\"/><path d=\"M7 13h10\"/><path d=\"M6 18l-2 2\"/><path d=\"M20 18l2 2\"/></svg>"};
+
+const tabs = [
+  {key:"sleep", label:"Sleep Tech"},
+  {key:"mattress", label:"Mattress Tech"},
+  {key:"limits", label:"Research Limits"},
+  {key:"details", label:"Details"},
+  {key:"refs", label:"References"},
+];
+
+let mode = "sleep";
+let selected = null; // {type, item}
+
+const elTabs = document.getElementById("tabs");
+const elList = document.getElementById("list");
+const elDetails = document.getElementById("details");
+const elRefsList = document.getElementById("refsList");
+const elSearch = document.getElementById("search");
+const elFilter = document.getElementById("filter");
+const elCount = document.getElementById("count");
+
+const heroTitle = document.getElementById("heroTitle");
+const heroSub = document.getElementById("heroSub");
+const panelTitle = document.getElementById("panelTitle");
+const panelHint = document.getElementById("panelHint");
+const toast = document.getElementById("toast");
+
+function showToast(msg){
+  toast.innerHTML = msg;
+  toast.classList.add("show");
+  clearTimeout(showToast.t);
+  showToast.t = setTimeout(()=>toast.classList.remove("show"), 1500);
+}
+
+function citeSup(ids){
+  if(!ids || !ids.length) return "";
+  return ` <span class="smallcite">${ids.map(n=>`<sup>[${n}]</sup>`).join("")}</span>`;
+}
+
+function iconFor(item, type){
+  if(type==="sleep"){
+    const kind = item.category === "Wearables" ? "watch" : (item.category === "Bed-based" ? "bed" : "radar");
+    return ICONS[kind];
+  }
+  if(type==="mattress"){
+    const kind = item.category === "Passive" ? "coil" : (item.category === "Adjustable" ? "air" : (item.category === "Thermal" ? "thermo" : "bed"));
+    return ICONS[kind];
+  }
+  return ICONS["bed"];
+}
+
+function tagChip(text, type="grad"){
+  const cls = type==="good"?"good":type==="warn"?"warn":type==="bad"?"bad":"grad";
+  return `<span class="chip ${cls}">${text}</span>`;
+}
+
+function renderTabs(){
+  elTabs.innerHTML = "";
+  tabs.forEach(t=>{
+    const d = document.createElement("div");
+    d.className = "tab" + (t.key===mode ? " active" : "");
+    d.textContent = t.label;
+    d.onclick = ()=>{
+      mode = t.key;
+      elSearch.value="";
+      elFilter.value="all";
+      render();
+    };
+    elTabs.appendChild(d);
+  });
+}
+
+function setHeroAndPanel(){
+  elList.style.display = "none";
+  elDetails.style.display = "none";
+  elRefsList.style.display = "none";
+
+  if(mode==="sleep"){
+    heroTitle.textContent = "Sleep tracking technologies";
+    heroSub.textContent = "Cards only. Click to select a technology, then open Details for the breakdown (with citations).";
+    panelTitle.textContent = "Sleep tech cards";
+    panelHint.textContent = "Click a card → selected item is saved for Details tab";
+    elList.style.display = "grid";
+  } else if(mode==="mattress"){
+    heroTitle.textContent = "Mattress technologies";
+    heroSub.textContent = "Cards only. Click to select a mattress type, then open Details for evidence/limitations (with citations).";
+    panelTitle.textContent = "Mattress tech cards";
+    panelHint.textContent = "Click a card → selected item is saved for Details tab";
+    elList.style.display = "grid";
+  } else if(mode==="limits"){
+    heroTitle.textContent = "Research limitations (so far)";
+    heroSub.textContent = "Cards only. Click a theme, then open Details for structured points (with citations).";
+    panelTitle.textContent = "Limitation themes";
+    panelHint.textContent = "Click a card → selected theme is saved for Details tab";
+    elList.style.display = "grid";
+  } else if(mode==="details"){
+    heroTitle.textContent = "Details";
+    heroSub.textContent = "Full breakdown for the currently selected card.";
+    panelTitle.textContent = "Selected item details";
+    panelHint.textContent = "No selection? Click a card in a main tab first.";
+    elDetails.style.display = "block";
+  } else {
+    heroTitle.textContent = "References";
+    heroSub.textContent = "All references used for the in-text citations across the dashboard (clickable).";
+    panelTitle.textContent = "Reference list";
+    panelHint.textContent = "Search here to find a specific paper quickly.";
+    elRefsList.style.display = "block";
+  }
+}
+
+function getDataForCards(){
+  if(mode==="sleep") return {type:"sleep", items:sleepItems};
+  if(mode==="mattress") return {type:"mattress", items:mattressItems};
+  if(mode==="limits") return {type:"limits", items:limitThemes};
+  return {type:"", items:[]};
+}
+
+function haystack(item, type){
+  if(type==="limits"){
+    return [item.title, item.why, ...(item.points||[])].join(" ").toLowerCase();
+  }
+  return [
+    item.title, item.summary, item.category,
+    ...(item.outputs||[]), ...(item.features||[]), ...(item.limits||[]), ...(item.tags||[])
+  ].join(" ").toLowerCase();
+}
+
+function setFilterOptions(items, type){
+  let cats = ["all"];
+  if(type==="limits"){
+    cats = ["all", "Theme"];
+  } else {
+    cats = ["all", ...Array.from(new Set(items.map(x=>x.category)))];
+  }
+  elFilter.innerHTML = cats.map(c=>`<option value="${c}">${c==="all" ? "All categories" : c}</option>`).join("");
+}
+
+function renderCards(){
+  const {type, items} = getDataForCards();
+  setFilterOptions(items, type);
+
+  const q = (elSearch.value||"").trim().toLowerCase();
+  const cat = elFilter.value || "all";
+
+  const filtered = items.filter(item=>{
+    const catOK = cat==="all" ? true : (type==="limits" ? true : item.category===cat);
+    const qOK = !q || haystack(item, type).includes(q);
+    return catOK && qOK;
+  });
+
+  elCount.textContent = `${filtered.length} items`;
+  elList.innerHTML = "";
+
+  filtered.forEach(item=>{
+    const div = document.createElement("div");
+    div.className = "card";
+    div.onclick = ()=>{
+      selected = {type, item};
+      showToast(`Selected: <b>${item.title}</b> — open <b>Details</b>`);
+    };
+
+    let chips = [];
+    if(type==="sleep"){
+      chips.push(tagChip("Outputs: "+(item.outputs?.length||0), "good"));
+      chips.push(tagChip("Limits: "+(item.limits?.length||0), "bad"));
+      (item.tags||[]).slice(0,2).forEach(t=>chips.push(tagChip(t)));
+    } else if(type==="mattress"){
+      chips.push(tagChip("Features: "+(item.features?.length||0), "good"));
+      chips.push(tagChip("Limits: "+(item.limits?.length||0), "bad"));
+      (item.tags||[]).slice(0,2).forEach(t=>chips.push(tagChip(t)));
+    } else if(type==="limits"){
+      chips.push(tagChip("Why it matters", "warn"));
+      chips.push(tagChip("Points: "+(item.points?.length||0), "bad"));
+    }
+
+    div.innerHTML = `
+      <div class="row">
+        <div class="icon">${iconFor(item, type)}</div>
+        <div>
+          <div class="ctitle">${item.title}${citeSup(item.cites)}</div>
+          <div class="ccat">${type==="limits" ? "Theme" : item.category}</div>
+        </div>
+      </div>
+      <div class="cdesc">${type==="limits" ? item.why : item.summary}</div>
+      <div class="chips">${chips.join("")}</div>
+    `;
+    elList.appendChild(div);
+  });
+}
+
+function renderDetails(){
+  elCount.textContent = selected ? "1 selected" : "No selection";
+  elFilter.innerHTML = `<option value="all">All</option>`;
+
+  if(!selected){
+    elDetails.innerHTML = `
+      <div class="detailCard">
+        <h2>No selection yet</h2>
+        <p>Go to a main tab (Sleep Tech / Mattress Tech / Research Limits), click a card to select it, then return here.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const {type, item} = selected;
+  const head = type==="sleep" ? "Typical outputs" : (type==="mattress" ? "Key features" : "Key points");
+  const headArr = type==="sleep" ? (item.outputs||[]) : (type==="mattress" ? (item.features||[]) : (item.points||[]));
+  const limitsArr = type==="limits" ? [] : (item.limits||[]);
+
+  const citeList = (item.cites||[]).map(n=>{
+    const r = refs.find(x=>x.id===n);
+    return r ? `<li>[${n}] ${r.authors} (${r.year}). ${r.title}.</li>` : "";
+  }).join("");
+
+  elDetails.innerHTML = `
+    <div class="detailWrap">
+      <div class="detailCard">
+        <h2>${item.title}${citeSup(item.cites)}</h2>
+        <p>${type==="limits" ? item.why : item.summary}</p>
+
+        <div class="block">
+          <div class="btitle">${head} <span class="tag good">${type==="limits" ? "Theme" : "What it gives"}</span></div>
+          <ul>${headArr.map(x=>`<li>${x}</li>`).join("")}</ul>
+        </div>
+
+        ${type==="limits" ? "" : `
+        <div class="block">
+          <div class="btitle">Limitations <span class="tag bad">What breaks</span></div>
+          <ul>${limitsArr.map(x=>`<li>${x}</li>`).join("")}</ul>
+        </div>`}
+      </div>
+
+      <div class="detailCard">
+        <h2>How to talk about this</h2>
+        <p>Short, defensible explanation for the meeting.</p>
+
+        <div class="block">
+          <div class="btitle">Interpretation <span class="tag warn">Keep claims scoped</span></div>
+          <ul>
+            <li>State the endpoint tested (PSG staging, OSA detection, comfort, etc.).</li>
+            <li>State the context (lab vs home; co-sleepers; bedding/mattress dependence).</li>
+            <li>Translate to design need: robustness, safety constraints, and clear control objectives.</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="btitle">Citations <span class="tag good">Refs</span></div>
+          <ul>${citeList || "<li>No citations attached to this item.</li>"}</ul>
+        </div>
+
+        <div class="block">
+          <div class="btitle">Next action <span class="tag good">For your plan</span></div>
+          <ul>
+            <li>Decide cohort + validation ladder.</li>
+            <li>Define measurable outcomes (objective + subjective).</li>
+            <li>Map signals → actionable mattress parameters.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderRefs(){
+  elFilter.innerHTML = `<option value="all">All</option>`;
+  const q = (elSearch.value||"").trim().toLowerCase();
+  const filtered = refs.filter(r=>{
+    if(!q) return true;
+    return (r.title + " " + r.authors + " " + r.venue + " " + (r.note||"")).toLowerCase().includes(q);
+  });
+  elRefsList.innerHTML = filtered.map(r=>`
+    <div class="refItem">
+      <div class="refTop">
+        <div>
+          <div class="refNum">[${r.id}] <span class="refTitle">${r.title}</span></div>
+          <div class="refMeta">${r.authors} • ${r.year} • ${r.venue}<br/>${r.note}</div>
+        </div>
+        <div class="refLink"><a href="${r.url}" target="_blank" rel="noreferrer">Open source</a></div>
+      </div>
+    </div>
+  `).join("");
+  elCount.textContent = `${filtered.length} refs`;
+}
+
+function render(){
+  renderTabs();
+  setHeroAndPanel();
+
+  if(mode==="details"){
+    renderDetails();
+    return;
+  }
+  if(mode==="refs"){
+    renderRefs();
+    return;
+  }
+  renderCards();
+}
+
+elSearch.addEventListener("input", ()=>render());
+elFilter.addEventListener("change", ()=>render());
+render();
+</script>
+</body>
+</html>
